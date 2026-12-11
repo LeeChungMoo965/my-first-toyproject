@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>여행 코스 CRUD 테스트</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 20px; background: #f4f4f9; max-width: 920px; margin: 0 auto; }
+        .box { background: white; padding: 16px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .course-card { background: white; border-radius: 8px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        input, select, button { padding: 8px 10px; margin: 4px 2px; border-radius: 4px; border: 1px solid #ccc; }
+        button { cursor: pointer; background: #007bff; color: white; border: none; }
+        button.edit { background: #28a745; }
+        button.del { background: #dc3545; }
+        button.sec { background: #6c757d; }
+        .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    </style>
+</head>
+<body>
+    <h1>✈️ 여행 코스 CRUD 테스트</h1>
+
+    <div class="box">
+        <label><b>🔑 JWT 토큰 (Bearer 제외)</b></label><br>
+        <input type="text" id="jwt-token" style="width: 96%;" placeholder="토큰 입력">
+    </div>
+
+    <div class="box">
+        <h3>로그인 (GET/api/auth/login)</h3>
+        <div class="row">
+            <input type="text" id="email" placeholder="이메일">
+            <input type="text" id="password" placeholder="비밀번호">
+            <button onclick="login()">로그인</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/auth/login';
+
+        function resetAndFetch() {
+            document.getElementById('search-email').value = '';
+            document.getElementById('search-password').value = '';
+            fetchCourses();
+        }
+/*
+        async function fetchCourses() {
+            try {
+                const headers = getHeaders();
+                const email = document.getElementById('search-email').value.trim();
+                const password = document.getElementById('search-password').value;
+
+                const params = new URLSearchParams();
+                if (email) params.append('email', email);
+                if (password) params.append('password', password);
+
+                const url = params.toString() ? `${API_BASE}?${params.toString()}` : API_BASE;
+                const res = await fetch(url, { method: 'GET', headers });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    alert(data.message || `조회 실패 (${res.status})`);
+                    return;
+                }
+                renderCourses(data);
+            } catch (err) {
+                if (err.message !== 'No token') alert(err.message);
+            }
+        }
+
+        function renderCourses(courses) {
+            const listDiv = document.getElementById('course-list');
+            listDiv.innerHTML = '';
+
+            if (!Array.isArray(courses) || courses.length === 0) {
+                listDiv.innerHTML = '<div class="box">조회된 코스가 없습니다.</div>';
+                return;
+            }
+
+            courses.forEach(course => {
+                listDiv.innerHTML += `
+                    <div class="course-card">
+                        <h3>${course.title} <span style="font-size:13px; color:gray;">(ID: ${course.id})</span></h3>
+                        <p><b>요약:</b> ${course.summary} | <b>카테고리:</b> ${course.placeCategory} | <b>공개:</b> ${course.publicContent}</p>
+                        <p><b>내용:</b> ${course.publicContent ?? ''} | <b>총 비용:</b> ${course.totalPrice}원</p>
+                        <div class="row">
+                            <input type="text" id="edit-title-${course.id}" value="${course.title}" placeholder="새 제목">
+                            <input type="text" id="edit-summary-${course.id}" value="${course.summary}" placeholder="새 요약">
+                            <input type="number" id="edit-price-${course.id}" value="${course.totalPrice}" placeholder="새 비용">
+                            <button class="edit" onclick="updateCourse(${course.id})">수정(PATCH)</button>
+                            <button class="del" onclick="deleteCourse(${course.id})">삭제(DELETE)</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+*/
+        async function login() {
+            try {
+                const body = {
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                };
+
+                const res = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const text = await res.text();
+
+                if (!res.ok) {
+                    alert(`로그인 실패 (${res.status}): ${text}`);
+                    return;
+                }
+                alert('로그인 완료! ');
+                
+            } catch (err) {
+                if (err.message !== 'No token') alert(err.message);
+            }
+        }
+/*
+        async function updateCourse(id) {
+            try {
+                const headers = getHeaders();
+                const body = {
+                    title: document.getElementById(`edit-title-${id}`).value,
+                    summary: document.getElementById(`edit-summary-${id}`).value,
+                    totalPrice: Number(document.getElementById(`edit-price-${id}`).value)
+                };
+
+                const res = await fetch(`${API_BASE}/${id}`, {
+                    method: 'PATCH',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+
+                alert(data.message || (res.ok ? '수정 완료' : '수정 실패'));
+                if (res.ok) fetchCourses();
+            } catch (err) {
+                if (err.message !== 'No token') alert(err.message);
+            }
+        }
+
+        async function deleteCourse(id) {
+            try {
+                const headers = getHeaders();
+                const res = await fetch(`${API_BASE}/${id}`, {
+                    method: 'DELETE',
+                    headers
+                });
+                const data = await res.json();
+
+                alert(data.message || (res.ok ? '삭제 완료' : '삭제 실패'));
+                if (res.ok) fetchCourses();
+            } catch (err) {
+                if (err.message !== 'No token') alert(err.message);
+            }
+        }*/
+    </script>
+</body>
+</html>

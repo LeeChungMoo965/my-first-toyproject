@@ -13,11 +13,13 @@ import lombok.NoArgsConstructor;
 @Builder // 이따가 테스트 코드 짤 때 객체를 편하게 만들기 위해 추가
 public class TravelCourseCreateRequest {
     
+    private Long writerId;
     private String title;
     private String summary;
     private String publicContent;
     private PlaceCategory placeCategory;
     private int totalPrice;
+    
     
     // premiumContent는 엔티티에 없으므로 삭제했습니다!
 }

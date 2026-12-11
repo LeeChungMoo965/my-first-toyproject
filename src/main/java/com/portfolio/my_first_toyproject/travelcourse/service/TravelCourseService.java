@@ -21,13 +21,14 @@ public class TravelCourseService {
     private final TravelCourseRepository travelCourseRepository;
 
     @Transactional
-    public Long createTravelCourse(TravelCourseCreateRequest request){
+    public Long createTravelCourse(TravelCourseCreateRequest request,Long writerId) {
         TravelCourse travelCourse = TravelCourse.builder()
             .placeCategory(request.getPlaceCategory())
             .title(request.getTitle())
             .summary(request.getSummary())
             .publicContent(request.getPublicContent())
             .totalPrice(request.getTotalPrice())
+            .writerId(writerId)
             .build();
 
         TravelCourse savedTravelCourse = travelCourseRepository.save(travelCourse);
@@ -105,19 +106,36 @@ public class TravelCourseService {
                 .build();
     }
     @Transactional
-    public CourseResultResponse deleteTravelCourse(Long id) {
-            travelCourseRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 여행 코스입니다 id: " + id));
+    public CourseResultResponse deleteTravelCourse(Long id, Long writerId) {
+            TravelCourse travelCourse = travelCourseRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 여행 코스입니다 id: " + id));
+            if (!travelCourse.getWriterId().equals(writerId)) {
+                throw new IllegalArgumentException("작성자만 코스를 삭제할 수 있습니다.");
+            }
             travelCourseRepository.deleteById(id);
             return CourseResultResponse.success("삭제 성공", id);
         
     }
     @Transactional
-    public CourseResultResponse updateTravelCourse(Long id, TravelCourseCreateRequest request) {
+    public CourseResultResponse updateTravelCourse(Long id, TravelCourseCreateRequest request, Long writerId) {
         TravelCourse travelCourse = travelCourseRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 여행 코스입니다 id: " + id));
+        if (!travelCourse.getWriterId().equals(writerId)) {
+            throw new IllegalArgumentException("작성자만 코스를 수정할 수 있습니다.");
+        }
         travelCourse.updateFromRequest(request);
         travelCourseRepository.save(travelCourse);
         return CourseResultResponse.success("수정 성공", id);
+    }
+        @Transactional
+        public CourseResultResponse patchTravelCourse(Long id, TravelCourseCreateRequest request, Long writerId) {
+                TravelCourse travelCourse = travelCourseRepository.findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 여행 코스입니다 id: " + id));
+                if (!travelCourse.getWriterId().equals(writerId)) {
+                    throw new IllegalArgumentException("작성자만 코스를 수정할 수 있습니다.");
+                }
+                travelCourse.patchFromRequest(request);
+                travelCourseRepository.save(travelCourse);
+                return CourseResultResponse.success("일부 수정 성공", id);
     }
 }
