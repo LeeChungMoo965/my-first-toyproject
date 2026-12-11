@@ -6,6 +6,9 @@ import java.util.List;
 import com.portfolio.my_first_toyproject.travelcourse.dto.TravelCourseCreateRequest;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,19 +25,16 @@ public class TravelCourse {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PlaceCategory placeCategory;
-
     @Column(nullable = false)
     private String title; // 제목
 
     @Column(nullable = false)
     private String summary; // 요약
-
+  
     @Column(nullable = false)
     private String publicContent; // 공개 콘텐츠
-    
     @Column(nullable = false)
     private Long writerId;
-
     @Column(nullable = false)
     private int totalPrice ; // 총 가격
     

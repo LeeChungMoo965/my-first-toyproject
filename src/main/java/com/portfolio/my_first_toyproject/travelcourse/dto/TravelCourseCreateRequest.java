@@ -2,6 +2,10 @@ package com.portfolio.my_first_toyproject.travelcourse.dto;
 
 import com.portfolio.my_first_toyproject.travelcourse.domain.PlaceCategory;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,10 +18,14 @@ import lombok.NoArgsConstructor;
 public class TravelCourseCreateRequest {
     
     private Long writerId;
+    @NotBlank(message = "제목은 필수입니다.")
     private String title;
     private String summary;
+    @NotBlank(message = "공개 콘텐츠는 필수입니다.")
     private String publicContent;
+    @NotNull(message = "장소 카테고리는 필수입니다.")  
     private PlaceCategory placeCategory;
+    @Min(value = 0, message = "총 가격은 0 이상이어야 합니다.")
     private int totalPrice;
     
     
