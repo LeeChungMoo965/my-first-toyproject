@@ -7,11 +7,13 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.portfolio.my_first_toyproject.travelcourse.domain.CoursePlace;
 import com.portfolio.my_first_toyproject.travelcourse.domain.PlaceCategory;
 import com.portfolio.my_first_toyproject.travelcourse.domain.TravelCourse;
 import com.portfolio.my_first_toyproject.travelcourse.dto.CourseResultResponse;
 import com.portfolio.my_first_toyproject.travelcourse.dto.TravelCourseCreateRequest;
 import com.portfolio.my_first_toyproject.travelcourse.dto.TravelCourseResponse;
+import com.portfolio.my_first_toyproject.travelcourse.repository.CoursePlaceRepository;
 import com.portfolio.my_first_toyproject.travelcourse.repository.TravelCourseRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -19,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TravelCourseService {
     private final TravelCourseRepository travelCourseRepository;
-
+    private final CoursePlaceRepository coursePlaceRepository;
     @Transactional
     public Long createTravelCourse(TravelCourseCreateRequest request,Long writerId) {
         TravelCourse travelCourse = TravelCourse.builder()
@@ -30,7 +32,19 @@ public class TravelCourseService {
             .totalPrice(request.getTotalPrice())
             .writerId(writerId)
             .build();
-
+        
+        for (var coursePlaceRequest : request.getCoursePlaces()) {
+            CoursePlace coursePlace = CoursePlace.builder()
+                .travelCourse(travelCourse)
+                .category(coursePlaceRequest.getCategory())
+                .name(coursePlaceRequest.getName())
+                .price(coursePlaceRequest.getPrice())
+                .latitude(coursePlaceRequest.getLatitude())
+                .longitude(coursePlaceRequest.getLongitude())
+                .bloggerReview(coursePlaceRequest.getBloggerReview())
+                .build();
+            travelCourse.getPlaces().add(coursePlace);
+        }
         TravelCourse savedTravelCourse = travelCourseRepository.save(travelCourse);
         return savedTravelCourse.getId();
     }

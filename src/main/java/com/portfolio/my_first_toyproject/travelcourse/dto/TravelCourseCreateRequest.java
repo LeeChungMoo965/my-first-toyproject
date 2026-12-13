@@ -1,5 +1,7 @@
 package com.portfolio.my_first_toyproject.travelcourse.dto;
 
+import java.util.List;
+
 import com.portfolio.my_first_toyproject.travelcourse.domain.PlaceCategory;
 
 import jakarta.validation.constraints.Min;
@@ -27,7 +29,8 @@ public class TravelCourseCreateRequest {
     private PlaceCategory placeCategory;
     @Min(value = 0, message = "총 가격은 0 이상이어야 합니다.")
     private int totalPrice;
-    
+    @NotEmpty(message = "코스 장소는 필수입니다.")
+    private List<CoursePlaceCreateRequest> coursePlaces;
     
     // premiumContent는 엔티티에 없으므로 삭제했습니다!
 }

@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class TravelCourseController {
 
-    private final TravelCourseRepository travelCourseRepository;
     private final TravelCourseService travelCourseService;
 
     

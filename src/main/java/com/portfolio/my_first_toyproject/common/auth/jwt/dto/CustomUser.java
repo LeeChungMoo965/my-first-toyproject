@@ -7,7 +7,7 @@ import java.util.Collection;
 
 public class CustomUser extends User {
     private Long userId;
-    private String userName;
+    private String username;
     private String password;
     private Collection<GrantedAuthority> authorities;
 

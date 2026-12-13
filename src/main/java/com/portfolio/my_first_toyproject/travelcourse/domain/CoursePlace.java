@@ -2,6 +2,7 @@ package com.portfolio.my_first_toyproject.travelcourse.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 @Entity
@@ -33,4 +34,15 @@ public class CoursePlace {
 
     @Column(columnDefinition = "TEXT")
     private String bloggerReview; // 작성자(블로거)의 상세 리뷰 및 꿀팁
+    @Builder
+    public CoursePlace(TravelCourse travelCourse, PlaceCategory category, String name, int price, double latitude, double longitude, String peakHours, String bloggerReview) {
+        this.travelCourse = travelCourse;
+        this.category = category;
+        this.name = name;
+        this.price = price;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.peakHours = peakHours;
+        this.bloggerReview = bloggerReview;
+    }
 }
