@@ -1,5 +1,7 @@
 package com.portfolio.my_first_toyproject.travelcourse.dto;
 
+import java.util.List;
+
 import com.portfolio.my_first_toyproject.travelcourse.domain.PlaceCategory;
 
 import lombok.AllArgsConstructor;
@@ -18,6 +20,6 @@ public class TravelCourseResponse {
     private String publicContent;
     private PlaceCategory placeCategory;
     private int totalPrice;
-    
+    private List<CoursePlaceCreateResponse> coursePlaces;
     // premiumContent는 엔티티에 없으므로 삭제했습니다!
 }

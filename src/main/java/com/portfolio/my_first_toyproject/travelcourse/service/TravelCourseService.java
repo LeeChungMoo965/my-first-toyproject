@@ -13,6 +13,7 @@ import com.portfolio.my_first_toyproject.travelcourse.domain.TravelCourse;
 import com.portfolio.my_first_toyproject.travelcourse.dto.CourseResultResponse;
 import com.portfolio.my_first_toyproject.travelcourse.dto.TravelCourseCreateRequest;
 import com.portfolio.my_first_toyproject.travelcourse.dto.TravelCourseResponse;
+import com.portfolio.my_first_toyproject.travelcourse.dto.CoursePlaceCreateResponse;
 import com.portfolio.my_first_toyproject.travelcourse.repository.CoursePlaceRepository;
 import com.portfolio.my_first_toyproject.travelcourse.repository.TravelCourseRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class TravelCourseService {
     private final TravelCourseRepository travelCourseRepository;
     private final CoursePlaceRepository coursePlaceRepository;
+    
     @Transactional
     public Long createTravelCourse(TravelCourseCreateRequest request,Long writerId) {
         TravelCourse travelCourse = TravelCourse.builder()
@@ -50,74 +52,45 @@ public class TravelCourseService {
     }
     @Transactional(readOnly = true)
     public List<TravelCourseResponse> getTravelCourse(String title, PlaceCategory category) {
-        
+        List<TravelCourse> travelCourses;
         
         if(title != null && category != null) {
-            List<TravelCourse> travelCoursesByTitleAndCategory = travelCourseRepository.findByTitleAndPlaceCategory(title, category);
-            return travelCoursesByTitleAndCategory.stream()
-                    .map(course -> TravelCourseResponse.builder()
-                            .id(course.getId())
-                            .title(course.getTitle())
-                            .summary(course.getSummary())
-                        .publicContent(course.getPublicContent())
-                        .placeCategory(course.getPlaceCategory())
-                        .totalPrice(course.getTotalPrice())
-                        .build())
-                .collect(Collectors.toList());
+            travelCourses = travelCourseRepository.findByTitleAndPlaceCategory(title, category);
         }
         else if(title != null) {
-            List<TravelCourse> travelCoursesByTitle = travelCourseRepository.findByTitle(title);
-            return travelCoursesByTitle.stream()
-                    .map(course -> TravelCourseResponse.builder()
-                            .id(course.getId())
-                            .title(course.getTitle())
-                            .summary(course.getSummary())
-                        .publicContent(course.getPublicContent())
-                        .placeCategory(course.getPlaceCategory())
-                        .totalPrice(course.getTotalPrice())
-                        .build())
-                .collect(Collectors.toList());
+            travelCourses = travelCourseRepository.findByTitle(title);
         }
         else if(category != null) {
-            List<TravelCourse> travelCoursesByCategory = travelCourseRepository.findByPlaceCategory(category);
-            return travelCoursesByCategory.stream()
-                    .map(course -> TravelCourseResponse.builder()
-                            .id(course.getId())
-                            .title(course.getTitle())
-                            .summary(course.getSummary())
-                        .publicContent(course.getPublicContent())
-                        .placeCategory(course.getPlaceCategory())
-                        .totalPrice(course.getTotalPrice())
-                        .build())
-                .collect(Collectors.toList());
+            travelCourses = travelCourseRepository.findByPlaceCategory(category);
         }
         else {
-            List<TravelCourse> allCourses = travelCourseRepository.findAll();
-            return allCourses.stream()
-                    .map(course -> TravelCourseResponse.builder()
-                            .id(course.getId())
-                            .title(course.getTitle())
-                            .summary(course.getSummary())
-                        .publicContent(course.getPublicContent())
-                        .placeCategory(course.getPlaceCategory())
-                        .totalPrice(course.getTotalPrice())
-                        .build())
-                .collect(Collectors.toList());
+            travelCourses = travelCourseRepository.findAll();
         }
+        return travelCourses.stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+    private TravelCourseResponse toResponse(TravelCourse course) {
+        List<CoursePlaceCreateResponse> placeResponses = course.getPlaces().stream()
+                .map(place -> CoursePlaceCreateResponse.from(place))
+                .collect(Collectors.toList());
+
+        return TravelCourseResponse.builder()
+                .id(course.getId())
+                .title(course.getTitle())
+                .summary(course.getSummary())
+                .publicContent(course.getPublicContent())
+                .placeCategory(course.getPlaceCategory())
+                .totalPrice(course.getTotalPrice())
+                .coursePlaces(placeResponses)
+                .build();
     }
     @Transactional(readOnly = true)
     public TravelCourseResponse getTravelCourseById(Long id) {
         Optional<TravelCourse> travelCourseOptional = travelCourseRepository.findById(id);
         TravelCourse travelCourse = travelCourseOptional.orElseThrow(() -> new IllegalArgumentException("Travel course not found with id: " + id));
 
-        return TravelCourseResponse.builder()
-                .id(travelCourse.getId())
-                .title(travelCourse.getTitle())
-                .summary(travelCourse.getSummary())
-                .publicContent(travelCourse.getPublicContent())
-                .placeCategory(travelCourse.getPlaceCategory())
-                .totalPrice(travelCourse.getTotalPrice())
-                .build();
+        return toResponse(travelCourse);
     }
     @Transactional
     public CourseResultResponse deleteTravelCourse(Long id, Long writerId) {
